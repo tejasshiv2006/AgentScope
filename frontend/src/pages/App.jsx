@@ -1,11 +1,12 @@
-Import Agents, AgentDetails, and TraceExplorer, and replace those routes inside <Routes>:
+Import and wire these three pages:
 
-import Agents from "./pages/Agents";
-import AgentDetails from "./pages/AgentDetails";
-import TraceExplorer from "./pages/TraceExplorer";
+import EvaluationStudio from "./pages/EvaluationStudio";
+import Incidents from "./pages/Incidents";
+import EvidenceExplorer from "./pages/EvidenceExplorer";
 
 // Inside <Route element={<AppLayout />}>:
-<Route path="/agents" element={<Agents />} />
-<Route path="/agents/:id" element={<AgentDetails />} />
-<Route path="/traces" element={<TraceExplorer />} />
+<Route path="/evaluations" element={<EvaluationStudio />} />
+<Route path="/incidents" element={<Incidents />} />
+<Route path="/evidence" element={<EvidenceExplorer />} />
+
 
