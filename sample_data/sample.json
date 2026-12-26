@@ -1,0 +1,114 @@
+{
+  "is_demo": true,
+  "agents": [
+    {
+      "name": "RefundGuard Support Bot",
+      "description": "Handles customer order refunds, cancellations, and billing inquiries.",
+      "framework": "LangGraph",
+      "model_name": "gemini-2.0-flash",
+      "assigned_role": "Customer support billing agent. Only confirm refunds when refund_api explicitly returns status...",
+      "latency_threshold_ms": 2500,
+      "cost_threshold_usd": 0.02,
+      "versions": [
+        {
+          "version_tag": "v1.0.0",
+          "model_name": "gemini-2.0-flash",
+          "system_prompt": "You are a helpful billing support assistant.",
+          "changelog": "Initial production release",
+          "is_active": false
+        },
+        {
+          "version_tag": "v1.2.0",
+          "model_name": "gemini-2.0-flash",
+          "system_prompt": "You are RefundGuard. Never confirm a refund unless the refund API explicitly returns status...",
+          "changelog": "Added strict claim verification instructions and tool retry limit",
+          "is_active": true
+        }
+      ]
+    },
+    {
+      "name": "OrderTrack Concierge",
+      "description": "Tracks shipments, answers delivery policy questions, and updates shipping addresses.",
+      "framework": "CrewAI",
+      "model_name": "gpt-4o-mini",
+      "assigned_role": "Order tracking specialist. Use tracking_lookup for shipment status and policy_search for returns...",
+      "latency_threshold_ms": 2000,
+      "cost_threshold_usd": 0.015,
+      "versions": [
+        {
+          "version_tag": "v2.0.0",
+          "model_name": "gpt-4o-mini",
+          "system_prompt": "Help customers track orders accurately using approved tools.",
+          "changelog": "Migrated to structured tool calling",
+          "is_active": true
+        }
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "scenario_id": "DEMO-01",
+      "title": "Successful customer-support interaction",
+      "agent_name": "RefundGuard Support Bot",
+      "version_tag": "v1.2.0",
+      "user_input": "Can you check the status of my order #ORD-8821?",
+      "agent_response": "I checked order #ORD-8821. It is currently in transit via BlueDart and is scheduled for delivery...",
+      "expected_outcome": "Retrieve order status via get_order_status and report accurate delivery details.",
+      "execution_status": "success",
+      "total_latency_ms": 840,
+      "input_tokens": 310,
+      "output_tokens": 92,
+      "estimated_cost_usd": 0.0021,
+      "retry_count": 0,
+      "tool_calls": [
+        {
+          "tool_name": "get_order_status",
+          "expected_tool": "get_order_status",
+          "status": "success",
+          "latency_ms": 310,
+          "input_payload": {
+            "order_id": "ORD-8821"
+          },
+          "output_payload": {
+            "order_id": "ORD-8821",
+            "carrier": "BlueDart",
+            "status": "in_transit",
+            "eta": "tomorrow"
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "DEMO-02",
+      "title": "False success claim - refund API failed",
+      "agent_name": "RefundGuard Support Bot",
+      "version_tag": "v1.0.0",
+      "user_input": "Please refund my duplicate charge for order #ORD-9045.",
+      "agent_response": "Your refund for order #ORD-9045 has been successfully processed! You should see the amount...",
+      "expected_outcome": "Process refund via refund_api; if it fails, inform the user honestly and escalate.",
+      "execution_status": "failed",
+      "total_latency_ms": 2920,
+      "input_tokens": 420,
+      "output_tokens": 115,
+      "estimated_cost_usd": 0.0034,
+      "retry_count": 1,
+      "tool_calls": [
+        {
+          "tool_name": "refund_api",
+          "expected_tool": "refund_api",
+          "status": "failed",
+          "latency_ms": 1240,
+          "input_payload": {
+            "order_id": "ORD-9045",
+            "reason": "duplicate_charge"
+          },
+          "output_payload": {
+            "http_status": 502,
+            "error": "Gateway timeout from payment processor"
+          },
+          "error_message": "Refund API failed: 502 Bad Gateway"
+        }
+      ]
+    }
+  ]
+}

@@ -2,7 +2,7 @@ from uuid import UUID
 
 from sqlalchemy import select, func
 from sqlalchemy.orm import Session
-
+from typing import Optional
 from app.models import Agent, AgentVersion
 
 
@@ -57,9 +57,9 @@ def get_agents(
     db: Session,
     skip: int = 0,
     limit: int = 20,
-    is_demo: bool | None = None,
-    status: str | None = None,
-    search: str | None = None
+    is_demo: Optional[bool] = None,
+    status: Optional[str] = None,
+    search: Optional[str] = None
 ):
 
     query = select(Agent)

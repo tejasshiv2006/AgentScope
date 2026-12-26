@@ -1,6 +1,7 @@
 from datetime import datetime,timezone,timedelta
 from sqlalchemy import select,func
 from app.models import Agent,AgentSession,Trace,Evaluation,Incident,Recommendation
+
 def dashboard_data(db,is_demo=None):
     def count(model,where=None):
         stmt=select(func.count()).select_from(model)

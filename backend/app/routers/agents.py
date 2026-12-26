@@ -1,6 +1,7 @@
 from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
+from typing import Optional
 from app.database.session import get_db
 from app.schemas.agent import AgentCreate, AgentResponse, AgentDetailResponse, AgentListResponse
 from app.services import agent_service
@@ -17,7 +18,13 @@ def create_agent(payload: AgentCreate, db: Session=Depends(get_db)):
         db.rollback(); raise HTTPException(400, detail=str(exc))
     
 @router.get("", response_model=AgentListResponse)
-def list_agents(skip:int=Query(0,ge=0), limit:int=Query(20,ge=1,le=100), is_demo:bool|None=None, status:str|None=None, search:str|None=None, db:Session=Depends(get_db)):
+def list_agents(
+    skip:int=Query(0,ge=0), 
+    limit:int=Query(20,ge=1,le=100), 
+    is_demo:Optional[bool]=None, 
+    status:Optional[str]=None, 
+    search:Optional[str]=None, 
+    db:Session=Depends(get_db)):
     return agent_service.get_agents(db,skip,limit,is_demo,status,search)
 
 # Keep /compare before /{agent_id} to avoid treating 'compare' as a UUID.

@@ -2,13 +2,22 @@ from typing import Any
 from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
+from typing import Optional
 from app.database.session import get_db
 from app.models import Agent, AgentSession, Conversation
 from app.services.common import create_record, list_records
+
 router=APIRouter(prefix="/api/sessions",tags=["Sessions"])
 @router.get("")
-def get_sessions(skip:int=0,limit:int=Query(50,ge=1,le=200),agent_id:UUID|None=None,is_demo:bool|None=None,status:str|None=None,db:Session=Depends(get_db)):
+def get_sessions(
+    skip:int=0,
+    limit:int=Query(50,ge=1,le=200),
+    agent_id:Optional[UUID]=None,
+    is_demo:Optional[bool]=None,
+    status:Optional[str]=None,
+    db:Session=Depends(get_db)):
     return list_records(db,AgentSession,skip=skip,limit=limit,agent_id=agent_id,is_demo=is_demo,status=status)
+
 @router.post("",status_code=201)
 def create_session(payload:dict[str,Any],db:Session=Depends(get_db)):
     try:

@@ -3,15 +3,26 @@ from uuid import UUID
 from fastapi import APIRouter,Depends,HTTPException,Query
 from sqlalchemy.orm import Session
 from sqlalchemy import select
+from typing import Optional
 from app.database.session import get_db
 from app.models import Agent,AgentSession,Trace,Span,ToolCall
 from app.services.common import create_record,list_records
+
 router=APIRouter(prefix="/api/traces",tags=["Traces"])
 @router.get("")
-def get_traces(skip:int=0,limit:int=Query(50,ge=1,le=200),agent_id:UUID|None=None,session_id:UUID|None=None,is_demo:bool|None=None,execution_status:str|None=None,db:Session=Depends(get_db)):
+def get_traces(
+    skip:int=0,
+    limit:int=Query(50,ge=1,le=200),
+    agent_id:Optional[UUID]=None,
+    session_id:Optional[UUID]=None,
+    is_demo:Optional[bool]=None,
+    execution_status:Optional[str]=None,
+    db:Session=Depends(get_db)):
+
     result=list_records(db,Trace,skip=skip,limit=limit,agent_id=agent_id,session_id=session_id,is_demo=is_demo)
     if execution_status is not None: result["items"]=[x for x in result["items"] if x.execution_status==execution_status]; result["total"]=len(result["items"])
     return result
+
 @router.post("/ingest",status_code=201)
 def ingest_trace(payload:dict[str,Any],db:Session=Depends(get_db)):
     try:
